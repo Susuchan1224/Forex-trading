@@ -1719,6 +1719,11 @@ function initReveal() {
   sizeNoise();
   setInterval(drawNoise, 70);
 
+  // 防止 reload / 返回时浏览器恢复旧滚动位置：否则会直接落到「学员故事」
+  // 并当场触发转场。没有锚点 / 调试参数时，明确回到顶部。
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (!location.hash && !location.search) scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
   renderChart();
   initReveal();
   initMarketHistory();
