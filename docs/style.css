@@ -262,6 +262,15 @@ canvas.burst{
     #141A24 100%);
   opacity:0;
 }
+/* 浅色模式只沉到中灰。若这里也压到近黑，就和下一屏的深色版连成一片，
+   「行情回顾」那一下就没有落差了。终点色与 JS 里的 bgC 目标一致。 */
+html[data-theme="light"] .dusk{
+  background:linear-gradient(180deg,
+    rgba(115,121,132,0) 0%,
+    rgba(115,121,132,.22) 42%,
+    rgba(115,121,132,.62) 74%,
+    #737984 100%);
+}
 
 /* 颗粒。用 SVG 湍流当纹理，比 canvas 便宜，也更容易在任意段落复用 */
 .grain{
@@ -681,16 +690,17 @@ footer .back{display:inline-block;margin-top:26px;color:var(--accent);font-weigh
   will-change:transform;
 }
 
-/* 回顶后的惊悚模式：轻微噪点底纹常驻 */
+/* 回顶后的惊悚模式：中性灰扫描底纹常驻。不用红色 —— 红色保留给强平段，
+   回顶是「一切都灰了」而不是「又进入一次血色」。 */
 body.horror-mode::after{
   content:"";position:fixed;inset:0;z-index:56;pointer-events:none;
-  background-image:repeating-linear-gradient(0deg,rgba(120,0,0,.04) 0 1px,transparent 1px 3px);
+  background-image:repeating-linear-gradient(0deg,rgba(190,200,215,.055) 0 1px,transparent 1px 3px);
   animation:horrorPulse 4s ease-in-out infinite;
 }
 @keyframes horrorPulse{0%,100%{opacity:.55}50%{opacity:1}}
 
 /* 世界翻转后，首屏的「展示柜」也跟着变暗，只留下那张白色的账户卡 */
-body.horror-mode .device{background:linear-gradient(145deg,#221A1E,#120E11 55%,#1A1317)}
+body.horror-mode .device{background:linear-gradient(145deg,#202733,#12161D 55%,#191E27)}
 body.horror-mode .device{transition:background 1.2s}
 body.horror-mode #navCta{background:var(--accent)}
 

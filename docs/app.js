@@ -389,30 +389,51 @@ function frame() {
   let fgC = mix(s.dataset.fg, n.dataset.fg, fp);
 
   /**
+   * 浅色模式：「真实交易者心态」只沉到中灰，不直接变黑。
+   * 下一屏（行情回顾）本来就是深色；这里若先变黑，读者到那里就没有落差，
+   * 两段近黑之间还会露出一条明显的接缝。改成灰 + 噪点，深色留给下一屏。
+   * 深色模式沿用原来的深色插值，不动。
+   */
+  if (!darkMode && mindSec) {
+    const mr = mindSec.getBoundingClientRect();
+    // 这一段比视口还矮：frame() 用视口中线判定段落，屏幕上是心态卡片时
+    // 全局底色已经跳成下一屏的近黑。所以按「该段还可见」来接管配色，
+    // 一直沉到中灰为止，深色留给行情回顾那一屏。
+    if (mr.bottom > vh * .45 && mr.top < vh) {
+      // vis 是「这一段还占着画面」的权重，退出时平滑交还给全局配色，
+      // 否则它会在已滚到行情回顾时还把整屏刷成浅灰。
+      const vis = clamp((mr.bottom - vh * .45) / (vh * .35));
+      const k = clamp((-mr.top + vh * .2) / (mr.height + vh * .2));
+      bgC = mix(bgC, mix('#D3D9E8', '#737984', k), vis);
+      acC = mix(acC, mix('#2C4A94', '#4E5670', k), vis);
+      fgC = mix(fgC, mix('#16213A', '#2A3040', k), vis);
+    }
+  }
+
+  /**
    * 回顶后的「世界翻转」。
    * 只改文案不够——白底蓝字里写着「它一直在等你回来」，情绪是错的。
-   * 接近顶部时把整套配色压成近黑 + 血红，越往下滚恢复得越多。
+   * 现在做成常驻：不再随滚动位置衰减，往下滚也保持灰暗 + 噪点 + 蓝色，
+   * 否则会先经过「真相」段的暗紫再变回蓝，情绪来回跳。
    */
-  let horrorK = 0;
   if (horrorRevealed) {
-    horrorK = clamp(1 - scrollY / (vh * 1.15));
-    if (horrorK > 0) {
-      const k = Math.pow(horrorK, .8);
-      bgC = mix(bgC, '#0F0A0C', k * .96);
-      fgC = mix(fgC, '#F2DADA', k * .92);
-      acC = mix(acC, '#C8102E', k * .92);
-    }
+    bgC = mix(bgC, '#171B22', .93);
+    fgC = mix(fgC, '#E8ECF3', .93);
+    acC = mix(acC, '#5B8CDB', .93);
   }
 
   root.style.setProperty('--bg', themeColor(bgC, 'bg'));
   root.style.setProperty('--fg', themeColor(fgC, 'fg'));
   root.style.setProperty('--accent', themeColor(acC, 'ac'));
   D = +s.dataset.d + (+n.dataset.d - +s.dataset.d) * p;
-  if (horrorRevealed) D = Math.max(D, .22);
+  if (horrorRevealed) D = Math.max(D, .55);
   root.style.setProperty('--d', D.toFixed(3));
 
-  noiseEl.style.opacity = clamp((D - .3) * .5, 0, .34);
-  vig.style.opacity = Math.max(clamp((D - .42) * .95), horrorK * .5);
+  // 回顶后噪点与暗角常驻，不随 D 的段落差异忽强忽弱
+  noiseEl.style.opacity = horrorRevealed
+    ? Math.max(clamp((D - .3) * .5, 0, .34), .26)
+    : clamp((D - .3) * .5, 0, .34);
+  vig.style.opacity = Math.max(clamp((D - .42) * .95), horrorRevealed ? .5 : 0);
   scan.style.opacity = clamp((D - .66) * 1.1, 0, .4);
 
   // 灰化收束只压到 .22：早期版本用 .35，把「我决定远离 FX」这个唯一的
